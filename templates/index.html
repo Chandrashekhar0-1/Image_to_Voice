@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Image to Voice Narrator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      background: linear-gradient(135deg, #dee4fa 0%, #e3e8f9 100%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 470px;
+      margin: 48px auto;
+      background: rgba(255,255,255,0.98);
+      border-radius: 22px;
+      box-shadow: 0 8px 32px rgba(80,110,230,0.15);
+      padding: 38px 18px 30px 18px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 32px;
+      color: #2540b2;
+      font-size: 2.13rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      font-size: 1.07rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #1d265e;
+    }
+    .form-group input[type="file"],
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+      padding: 13px;
+      font-size: 1rem;
+      border: 1.7px solid #e3e5f1;
+      background: #fafcff;
+      border-radius: 8px;
+      margin-bottom: 2px;
+      transition: border 0.22s;
+      margin-top: 2px;
+    }
+    .form-group input[type="file"] {
+      padding: 7px 8px;
+      background: #f6f8ff;
+    }
+    .form-group input:focus {
+      border-color: #4786f5;
+      box-shadow: 0 0 8px #4265e54A;
+    }
+    button {
+      background: linear-gradient(90deg, #2a53d6, #53c9ff 90%);
+      color: white;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: none;
+      border-radius: 8px;
+      width: 100%;
+      padding: 14px 0 14px 0;
+      margin-top: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 12px #b0cdf818;
+      letter-spacing: .32px;
+      transition: background 0.19s;
+    }
+    button:hover {
+      background: linear-gradient(90deg, #2239b0, #38a9df 95%);
+    }
+    .box {
+      margin-top: 30px;
+      background: #f3f6ff;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px rgba(50,70,180,0.09);
+      padding: 27px 19px 22px 19px;
+      animation: fadeinbox 0.7s;
+    }
+    @keyframes fadeinbox { from { opacity: 0; transform: translateY(12px);} to {opacity: 1; transform: none;} }
+    .box h3 {
+      margin-top: 0;
+      color: #2f488e;
+      font-weight: 700;
+      font-size: 1.13rem;
+      margin-bottom: 15px;
+    }
+    .preview {
+      max-width: 100%;
+      margin-top: 9px;
+      border-radius: 11px;
+      box-shadow: 0 1px 10px #bbc9fd55;
+      border: 1px solid #dde2fa;
+    }
+    audio {
+      margin-top: 11px;
+      width: 100%;
+    }
+    .flash-messages {
+      background: #fdeaea;
+      color: #b02020;
+      border-radius: 7px;
+      font-weight: bold;
+      padding: 14px 15px;
+      margin-top: 22px;
+      border: 1px solid #ffdeda;
+      box-shadow: 0 1px 8px #faebeb26;
+    }
+    @media (max-width: 600px) {
+      .container { max-width: 99vw; margin:13px 1vw; padding:13px 2vw 9px 2vw;}
+      h1 {font-size: 1.09rem;}
+      .box {padding: 10px 5px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Image to Voice Narrator</h1>
+    <form method="post" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="image">Select image</label>
+        <input id="image" type="file" name="image" accept="image/*" required>
+      </div>
+      <div class="form-group">
+        <label for="lang">OCR language code</label>
+        <input id="lang" type="text" name="lang" value="eng">
+      </div>
+      <div class="form-group">
+        <label for="psm">Page segmentation mode (psm)</label>
+        <input id="psm" type="number" name="psm" value="3" min="0" max="13">
+      </div>
+      <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+        <button type="submit" style="flex:1;">Upload, Extract & Narrate</button>
+        <button type="reset" style="
+          flex:1;
+          background: #f3f6ff;
+          color: #2540b2;
+          border: 1.6px solid #4a7cf0;
+          font-weight:700;
+          border-radius:8px;
+          padding:14px 0;
+          box-shadow: 0 1px 8px #d1dbff36;
+          transition: background .11s, color .11s;
+        ">
+          Reset Fields
+        </button>
+      </div>
+    </form>
+    
+    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+      <button id="resetOutputBtn" type="button" style="
+        flex:1;
+        background: #f3f6ff;
+        color: #2540b2;
+        border: 1.6px solid #4a7cf0;
+        font-weight:700;
+        border-radius:8px;
+        padding:14px 0;
+        box-shadow: 0 1px 8px #d1dbff36;
+        transition: background .11s, color .11s;
+      ">
+        Reset Output
+      </button>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for m in messages %}
+            <div>{{ m }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    
+    {% if image_file %}
+      <div class="box">
+        <h3>Uploaded image</h3>
+        <img src="{{ url_for('static', filename=image_file) }}" class="preview" alt="Uploaded Image">
+      </div>
+    {% endif %}
+    
+    {% if extracted_text is not none %}
+      <div class="box">
+        <h3>Extracted Text</h3>
+        <p>{{ extracted_text or "No text detected." }}</p>
+      </div>
+    {% endif %}
+    
+    {% if audio_file %}
+      <div class="box">
+        <h3>Listen</h3>
+        <audio controls>
+          <source src="{{ url_for('static', filename=audio_file) }}" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // Reset file input manually
+      document.querySelector('button[type="reset"]').addEventListener("click", function(e) {
+        document.querySelector('input[type="file"]').value = "";
+      });
+
+      // Hide output boxes on Reset Output button click
+      document.getElementById("resetOutputBtn").onclick = function() {
+        document.querySelectorAll('.box').forEach(function(box) {
+          box.style.display = 'none';
+        });
+      };
+    });
+  </script>
+</body>
+</html>
